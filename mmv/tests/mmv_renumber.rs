@@ -6,7 +6,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_increment_first_number() {
-        let (_tmp, test_dir) = fixture_dir("mmv.test", vec!["file1.txt", "file2.txt"]);
+        let (_tmp, test_dir) = fixture_dir(vec!["file1.txt", "file2.txt"]);
         let before_1 = test_dir.join("file1.txt");
         let before_2 = test_dir.join("file2.txt");
 

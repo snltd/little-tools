@@ -10,8 +10,7 @@ mod test {
         let original_file = "fseq.test.0001.txt";
         let expected_file = "fseq.test.TAG.0002.txt";
 
-        let (_tmp, test_dir) =
-            fixture_dir("fseq.test", vec![original_file, "fseq.test.TAG.0001.txt"]);
+        let (_tmp, test_dir) = fixture_dir(vec![original_file, "fseq.test.TAG.0001.txt"]);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")

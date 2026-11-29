@@ -10,7 +10,7 @@ mod test {
         let untagged_file = "fseq.test.0001.txt";
         let tagged_file = "fseq.test.TAG.0001.txt";
         let new_untagged_file = "fseq.test.0002.txt";
-        let (_tmp, test_dir) = fixture_dir("fseq.test", vec![tagged_file, untagged_file]);
+        let (_tmp, test_dir) = fixture_dir(vec![tagged_file, untagged_file]);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")

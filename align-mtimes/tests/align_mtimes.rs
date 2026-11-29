@@ -1,7 +1,7 @@
 use assert_cmd::cargo::cargo_bin_cmd;
 use camino_tempfile_ext::prelude::*;
 use predicates::prelude::*;
-use std::fs;
+use std::fs::{self, FileTimes};
 use std::time::{Duration, SystemTime};
 
 #[test]
@@ -16,20 +16,12 @@ fn test_align_mtimes() {
     src_file.touch().unwrap();
     dst_file.touch().unwrap();
 
+    let new_times = FileTimes::new().set_modified(SystemTime::now());
     let old_time = SystemTime::now() - Duration::from_secs(3600);
-    let new_time = SystemTime::now();
+    let old_times = FileTimes::new().set_modified(old_time);
 
-    filetime::set_file_mtime(
-        src_file.as_path(),
-        filetime::FileTime::from_system_time(new_time),
-    )
-    .unwrap();
-
-    filetime::set_file_mtime(
-        dst_file.as_path(),
-        filetime::FileTime::from_system_time(old_time),
-    )
-    .unwrap();
+    fs::set_times(src_file.as_path(), new_times).unwrap();
+    fs::set_times(dst_file.as_path(), old_times).unwrap();
 
     cargo_bin_cmd!("align-mtimes")
         .arg(src.path())
@@ -58,20 +50,12 @@ fn test_align_mtimes_noop() {
     src_file.touch().unwrap();
     dst_file.touch().unwrap();
 
+    let new_times = FileTimes::new().set_modified(SystemTime::now());
     let old_time = SystemTime::now() - Duration::from_secs(3600);
-    let new_time = SystemTime::now();
+    let old_times = FileTimes::new().set_modified(old_time);
 
-    filetime::set_file_mtime(
-        src_file.as_path(),
-        filetime::FileTime::from_system_time(new_time),
-    )
-    .unwrap();
-
-    filetime::set_file_mtime(
-        dst_file.as_path(),
-        filetime::FileTime::from_system_time(old_time),
-    )
-    .unwrap();
+    fs::set_times(src_file.as_path(), new_times).unwrap();
+    fs::set_times(dst_file.as_path(), old_times).unwrap();
 
     cargo_bin_cmd!("align-mtimes")
         .arg("--noop")

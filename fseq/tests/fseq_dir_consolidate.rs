@@ -25,7 +25,7 @@ mod test {
             "fseq.test.TAG.0002.txt",
         ];
 
-        let (_tmp, test_dir) = fixture_dir("fseq.test", original_names);
+        let (_tmp, test_dir) = fixture_dir(original_names);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")
@@ -63,7 +63,7 @@ mod test {
             "fseq_test.TAG.0002.txt",
         ];
 
-        let (_tmp, test_dir) = fixture_dir("fseq_test", original_names);
+        let (_tmp, test_dir) = fixture_dir(original_names);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")
