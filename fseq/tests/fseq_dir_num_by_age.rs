@@ -2,12 +2,12 @@
 mod test {
     use assert_cmd::cargo::cargo_bin_cmd;
     use predicates::prelude::*;
-    use snltest::fixture_dir;
+    use snltest::fixture_dir_with_dir;
 
     #[test]
     #[ignore]
     fn test_fseq_num_by_age_same_names() {
-        let original_names = vec![
+        let original_names = &[
             "fseq.test.0001.txt",
             "fseq.test.0005.txt",
             "fseq.test.0006.txt",
@@ -16,7 +16,7 @@ mod test {
             "fseq.test.TAG.1009.txt",
         ];
 
-        let expected_names = vec![
+        let expected_names = &[
             "fseq.test.0001.txt",
             "fseq.test.0002.txt",
             "fseq.test.0003.txt",
@@ -25,7 +25,7 @@ mod test {
             "fseq.test.TAG.0002.txt",
         ];
 
-        let (_tmp, test_dir) = fixture_dir(original_names);
+        let (_tmp, test_dir) = fixture_dir_with_dir("fseq.test", original_names);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")

@@ -6,7 +6,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_mmv_no_collisions() {
-        let (_tmp, test_dir) = fixture_dir(vec!["before_001.txt", "before_002.txt"]);
+        let (_tmp, test_dir) = fixture_dir(&["before_001.txt", "before_002.txt"]);
 
         let before_1 = test_dir.join("before_001.txt");
         let before_2 = test_dir.join("before_002.txt");
@@ -39,7 +39,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_mmv_collisions() {
-        let (_tmp, test_dir) = fixture_dir(vec![
+        let (_tmp, test_dir) = fixture_dir(&[
             "before_001.txt",
             "before_002.txt",
             "after_001.txt",
@@ -76,7 +76,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_mmv_collisions_wildcard() {
-        let (_tmp, test_dir) = fixture_dir(vec![
+        let (_tmp, test_dir) = fixture_dir(&[
             "before_001.txt",
             "before_002.txt",
             "after_001.txt",
@@ -112,7 +112,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_mmv_collisions_recode() {
-        let (_tmp, test_dir) = fixture_dir(vec![
+        let (_tmp, test_dir) = fixture_dir(&[
             "file_1.mkv",
             "file_1.recoded.mkv",
             "file_2.mkv",
@@ -151,7 +151,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_mmv_collisions_clobber() {
-        let (_tmp, test_dir) = fixture_dir(vec![
+        let (_tmp, test_dir) = fixture_dir(&[
             "before_001.txt",
             "before_002.txt",
             "after_001.txt",

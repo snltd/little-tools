@@ -2,7 +2,7 @@
 mod test {
     use assert_cmd::cargo::cargo_bin_cmd;
     use predicates::prelude::*;
-    use snltest::fixture_dir;
+    use snltest::fixture_dir_with_dir;
 
     #[test]
     #[ignore]
@@ -10,7 +10,8 @@ mod test {
         let original_file = "fseq.test.0001.txt";
         let expected_file = "fseq.test.TAG.0002.txt";
 
-        let (_tmp, test_dir) = fixture_dir(vec![original_file, "fseq.test.TAG.0001.txt"]);
+        let (_tmp, test_dir) =
+            fixture_dir_with_dir("fseq.test", &[original_file, "fseq.test.TAG.0001.txt"]);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")

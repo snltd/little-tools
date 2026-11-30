@@ -6,7 +6,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_prefix() {
-        let (_tmp, test_dir) = fixture_dir(vec!["file1.txt", "file2.txt"]);
+        let (_tmp, test_dir) = fixture_dir(&["file1.txt", "file2.txt"]);
 
         let before_1 = test_dir.join("file1.txt");
         let before_2 = test_dir.join("file2.txt");
@@ -36,7 +36,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_suffix() {
-        let (_tmp, test_dir) = fixture_dir(vec!["file1.txt", "file2.txt"]);
+        let (_tmp, test_dir) = fixture_dir(&["file1.txt", "file2.txt"]);
 
         let before_1 = test_dir.join("file1.txt");
         let before_2 = test_dir.join("file2.txt");

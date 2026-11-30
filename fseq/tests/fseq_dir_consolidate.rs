@@ -2,12 +2,12 @@
 mod test {
     use assert_cmd::cargo::cargo_bin_cmd;
     use predicates::prelude::*;
-    use snltest::fixture_dir;
+    use snltest::{ContainsFiles, fixture_dir_with_dir};
 
     #[test]
     #[ignore]
     fn test_fseq_consolidate_same_names() {
-        let original_names = vec![
+        let original_names = &[
             "fseq.test.0001.txt",
             "fseq.test.0003.txt",
             "fseq.test.0005.txt",
@@ -16,7 +16,7 @@ mod test {
             "fseq.test.TAG.1009.txt",
         ];
 
-        let expected_names = vec![
+        let expected_names = &[
             "fseq.test.0001.txt",
             "fseq.test.0002.txt",
             "fseq.test.0003.txt",
@@ -25,7 +25,7 @@ mod test {
             "fseq.test.TAG.0002.txt",
         ];
 
-        let (_tmp, test_dir) = fixture_dir(original_names);
+        let (_tmp, test_dir) = fixture_dir_with_dir("fseq.test", original_names);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")
@@ -35,7 +35,7 @@ mod test {
             .assert()
             .success();
 
-        assert_eq!(6, test_dir.read_dir().unwrap().count());
+        assert!(test_dir.contains_files(6));
 
         for file in expected_names {
             assert!(test_dir.join(file).exists());
@@ -45,7 +45,7 @@ mod test {
     #[test]
     #[ignore]
     fn test_fseq_consolidate_different_names() {
-        let original_names = vec![
+        let original_names = &[
             "file.txt",
             "fseq_test.test.0003.txt",
             "merp-merp.txt",
@@ -54,7 +54,7 @@ mod test {
             "fseq_test.TAG.1009.txt",
         ];
 
-        let expected_names = vec![
+        let expected_names = &[
             "fseq_test.0001.txt",
             "fseq_test.0002.txt",
             "fseq_test.0003.txt",
@@ -63,7 +63,7 @@ mod test {
             "fseq_test.TAG.0002.txt",
         ];
 
-        let (_tmp, test_dir) = fixture_dir(original_names);
+        let (_tmp, test_dir) = fixture_dir_with_dir("fseq_test", original_names);
 
         cargo_bin_cmd!("fseq")
             .arg("--tag=TAG")
@@ -73,7 +73,7 @@ mod test {
             .assert()
             .success();
 
-        assert_eq!(6, test_dir.read_dir().unwrap().count());
+        assert!(test_dir.contains_files(6));
 
         for file in expected_names {
             assert!(test_dir.join(file).exists());

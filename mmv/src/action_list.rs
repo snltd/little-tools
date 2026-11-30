@@ -150,7 +150,7 @@ mod test {
 
     #[test]
     fn test_action_list_simple_replace() {
-        let (_td, tp) = fixture_dir(vec!["in_file_1.txt", "in_file_2.txt"]);
+        let (_td, tp) = fixture_dir(&["in_file_1.txt", "in_file_2.txt"]);
         let paths = vec![tp.join("in_file_1.txt"), tp.join("in_file_2.txt")];
 
         let expected: ActionList = vec![
@@ -181,7 +181,7 @@ mod test {
 
     #[test]
     fn test_action_list_02() {
-        let (_td, tp) = fixture_dir(vec![
+        let (_td, tp) = fixture_dir(&[
             "file1.mkv",
             "file1.recoded.mkv",
             "file2.mkv",
