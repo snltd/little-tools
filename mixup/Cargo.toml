@@ -5,12 +5,11 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.95"
-assert_cmd = "2.0.16"
 camino = "1.1.9"
 clap = { version = "4.3", features = ["derive"] }
-common = { path = "../common" }
 rand = "0.10.1"
 
 [dev-dependencies]
+assert_cmd = "2.2.2"
 camino-tempfile-ext = "0.3.3"
 snltest = { git = "https://github.com/snltd/snltest.git" }

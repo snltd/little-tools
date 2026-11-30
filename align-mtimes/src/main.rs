@@ -2,10 +2,9 @@ use anyhow::ensure;
 use camino::{Utf8Path, Utf8PathBuf};
 use clap::Parser;
 use common::verbose;
-use filetime::{FileTime, set_file_times};
 use glob::glob;
 use std::collections::BTreeMap;
-use std::fs::{File, metadata};
+use std::fs::{self, File, FileTimes};
 use std::io;
 use std::time::SystemTime;
 use time::{OffsetDateTime, format_description::well_known::Rfc2822};
@@ -78,9 +77,9 @@ fn touch_directory(source: &Utf8PathBuf, dest: &Utf8PathBuf, opts: &Opts) -> any
 }
 
 fn set_timestamp(file: &Utf8PathBuf, ts: SystemTime) -> io::Result<()> {
-    let mtime = FileTime::from_system_time(ts);
+    let ftimes = FileTimes::new().set_modified(ts);
     File::open(file)?;
-    set_file_times(file, mtime, mtime)
+    fs::set_times(file, ftimes)
 }
 
 fn format_time(time: SystemTime) -> String {
@@ -96,7 +95,7 @@ fn timestamps_for(dir: &Utf8PathBuf, opts: &Opts) -> MTimeMap {
         .expect("Failed to read glob pattern")
         .filter_map(Result::ok)
         .filter_map(|path| {
-            let metadata = metadata(&path).ok()?;
+            let metadata = fs::metadata(&path).ok()?;
             let modified_time = metadata.modified().ok()?;
             let relative_path = path.strip_prefix(dir).ok()?;
             let utf8_path = Utf8Path::from_path(relative_path).unwrap();

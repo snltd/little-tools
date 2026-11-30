@@ -54,22 +54,23 @@ pub fn is_candidate(file: &Utf8Path, opts: &FilterOpts) -> bool {
 #[cfg(test)]
 mod test {
     use super::*;
-    use filetime::FileTime;
     use regex::Regex;
     use snltest::fixture;
+    use std::fs::FileTimes;
+    use std::time::Duration;
 
     #[test]
     fn test_is_candidates_age_filter() {
-        let file_1_mtime = FileTime::from_unix_time(1737100000, 0);
-        let file_2_mtime = FileTime::from_unix_time(1737200000, 0);
-        let file_3_mtime = FileTime::from_unix_time(1737300000, 0);
+        let file_1_mtime =
+            FileTimes::new().set_modified(UNIX_EPOCH + Duration::from_secs(1737100000));
+        let file_2_mtime =
+            FileTimes::new().set_modified(UNIX_EPOCH + Duration::from_secs(1737200000));
+        let file_3_mtime =
+            FileTimes::new().set_modified(UNIX_EPOCH + Duration::from_secs(1737300000));
 
-        filetime::set_file_times(fixture!("dir_2/file_2_1.txt"), file_1_mtime, file_1_mtime)
-            .unwrap();
-        filetime::set_file_times(fixture!("dir_2/file_2_2.txt"), file_2_mtime, file_2_mtime)
-            .unwrap();
-        filetime::set_file_times(fixture!("dir_2/file_2_3.txt"), file_3_mtime, file_3_mtime)
-            .unwrap();
+        fs::set_times(fixture!("dir_2/file_2_1.txt"), file_1_mtime).unwrap();
+        fs::set_times(fixture!("dir_2/file_2_2.txt"), file_2_mtime).unwrap();
+        fs::set_times(fixture!("dir_2/file_2_3.txt"), file_3_mtime).unwrap();
 
         let selector_opts = FilterOpts {
             extensions: None,
