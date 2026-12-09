@@ -756,7 +756,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "snltest"
 version = "0.1.0"
-source = "git+https://github.com/snltd/snltest.git#88a65bff1341019300c5723a1461af1060d87cb6"
+source = "git+https://github.com/snltd/snltest.git#a82f678eb040127b0a3b550a7c72337011a57e68"
 dependencies = [
  "camino",
  "camino-tempfile-ext",
