@@ -1,13 +1,12 @@
 use anyhow::ensure;
 use camino::{Utf8Path, Utf8PathBuf};
 use clap::Parser;
-use common::verbose;
+use common::{rfc2822, verbose};
 use glob::glob;
 use std::collections::BTreeMap;
 use std::fs::{self, File, FileTimes};
 use std::io;
 use std::time::SystemTime;
-use time::{OffsetDateTime, format_description::well_known::Rfc2822};
 
 type MTimeMap = BTreeMap<Utf8PathBuf, SystemTime>;
 
@@ -60,7 +59,7 @@ fn touch_directory(source: &Utf8PathBuf, dest: &Utf8PathBuf, opts: &Opts) -> any
         if let Some(dest_ts) = dest_timestamps.get(&file) {
             let target_file = dest.join(&file);
             if &ts != dest_ts {
-                verbose!(opts, "{target_file} -> {}", format_time(ts));
+                verbose!(opts, "{target_file} -> {}", rfc2822::format_time(ts));
 
                 if !opts.noop && set_timestamp(&target_file, ts).is_err() {
                     errs += 1;
@@ -82,11 +81,6 @@ fn set_timestamp(file: &Utf8PathBuf, ts: SystemTime) -> io::Result<()> {
     let ftimes = FileTimes::new().set_modified(ts);
     File::open(file)?;
     fs::set_times(file, ftimes)
-}
-
-fn format_time(time: SystemTime) -> String {
-    let datetime = OffsetDateTime::from(time);
-    datetime.format(&Rfc2822).unwrap()
 }
 
 fn timestamps_for(dir: &Utf8PathBuf, opts: &Opts) -> MTimeMap {
