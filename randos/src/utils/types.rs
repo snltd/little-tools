@@ -1,9 +1,10 @@
 use regex::Regex;
+use std::time::SystemTime;
 
 pub struct FilterOpts {
     pub extensions: Option<Vec<String>>,
-    pub newer: Option<u64>,
-    pub older: Option<u64>,
+    pub newer: Option<SystemTime>,
+    pub older: Option<SystemTime>,
     pub regex: Option<Regex>,
 }
 

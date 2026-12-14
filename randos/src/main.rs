@@ -5,7 +5,7 @@ use camino::Utf8PathBuf;
 use clap::Parser;
 use rand::{rng, seq::SliceRandom};
 use regex::Regex;
-use time::{Duration, OffsetDateTime};
+use std::time::{Duration, SystemTime};
 
 #[derive(Parser, Debug)]
 #[clap(version, about = "Links to (semi-) random files", long_about = None)]
@@ -70,28 +70,16 @@ fn parse_regex(cli_regex: Option<String>) -> Option<Regex> {
     }
 }
 
-fn parse_age(cli_age: Option<u16>) -> Option<u64> {
-    match cli_age {
-        Some(days) => {
-            let now = OffsetDateTime::now_utc();
-            let difference = Duration::days(days as i64);
-            let cutoff = now.saturating_sub(difference).unix_timestamp();
-            Some(cutoff as u64)
-        }
-        None => None,
-    }
+fn parse_age(cli_age: Option<u16>) -> Option<SystemTime> {
+    cli_age.map(|days| SystemTime::now() - Duration::from_hours(days as u64 * 24))
 }
 
 fn main() {
     let cli = Cli::parse();
 
-    let dest_dir = match Utf8PathBuf::from(&cli.dest_dir).canonicalize_utf8() {
-        Ok(dir) => dir,
-        Err(_) => {
-            eprintln!("ERROR: {} does not exist", cli.dest_dir);
-            std::process::exit(1);
-        }
-    };
+    let dest_dir = Utf8PathBuf::from(&cli.dest_dir)
+        .canonicalize_utf8()
+        .unwrap_or_else(|_| die(format!("{} does not exist", cli.dest_dir)));
 
     let filter_opts = FilterOpts {
         extensions: parse_extensions(cli.ext_list),
@@ -102,10 +90,8 @@ fn main() {
 
     let cli_dirs = dir::pathbuf_set(&cli.sources);
 
-    let candidate_pool = match dir::expand_file_list(&cli_dirs, cli.recurse) {
-        Ok(list) => list,
-        Err(e) => die(format!("could not generate candidate list: {}", e)),
-    };
+    let candidate_pool = dir::expand_file_list(&cli_dirs, cli.recurse)
+        .unwrap_or_else(|e| die(format!("could not generate candidate list: {}", e)));
 
     let candidates = candidate_pool.len();
 
@@ -117,26 +103,30 @@ fn main() {
 
     let mut sources: Vec<(&Utf8PathBuf, Utf8PathBuf)> = Vec::new();
     let mut index_list: Vec<usize> = (0..candidates).collect();
-    let mut rng = rng();
-    index_list.shuffle(&mut rng);
+    index_list.shuffle(&mut rng());
     let mut seq_no = 0;
 
     while let Some(index) = index_list.pop() {
         let candidate = &candidate_pool[index];
-        if filter::is_candidate(candidate, &filter_opts)
-            && let Some(target_basename) = namer::name_from(candidate, seq_no, &cli.scheme)
-        {
-            sources.push((candidate, dest_dir.join(target_basename)));
-            seq_no += 1;
-            if sources.len() == required_sources {
-                break;
+        match filter::is_candidate(candidate, &filter_opts) {
+            Ok(true) => {
+                if let Some(target_basename) = namer::name_from(candidate, seq_no, &cli.scheme) {
+                    sources.push((candidate, dest_dir.join(target_basename)));
+                    seq_no += 1;
+
+                    if sources.len() == required_sources {
+                        break;
+                    }
+                }
             }
+            Ok(false) => (),
+            Err(e) => eprintln!("WARNING: cannot consider {candidate}: {e}"),
         }
     }
 
     if sources.len() < cli.count {
-        println!(
-            "WARNING: requested {} files, but {} suitable candidates were found",
+        eprintln!(
+            "WARNING: requested {} files, but only {} suitable candidates were found",
             cli.count,
             sources.len()
         );
