@@ -2,6 +2,7 @@ use crate::utils::common;
 use crate::utils::dir::{DirExt, FilesInDirSubtype};
 use crate::utils::file::PathExt;
 use crate::utils::types::{Opts, RenameActions, RenameActionsResult};
+use anyhow::Context;
 use camino::{Utf8Path, Utf8PathBuf};
 
 // Consolidates a directory. If the filename numbers are non-contiguous, pull
@@ -14,7 +15,9 @@ pub fn run(dirlist: &Vec<Utf8PathBuf>, opts: &Opts) -> anyhow::Result<()> {
 }
 
 fn actions(dir: &Utf8Path, tag: &str) -> RenameActionsResult {
-    let files = dir.categorise_files(tag.to_owned())?;
+    let files = dir
+        .categorise_files(tag.to_owned())
+        .context(format!("cannot categorise files in {dir}"))?;
 
     let mut actions = consolidate_actions_for_base(files.untagged);
     let tagged_actions = consolidate_actions_for_base(files.tagged);

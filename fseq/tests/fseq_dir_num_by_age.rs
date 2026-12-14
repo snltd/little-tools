@@ -94,6 +94,6 @@ mod test {
             .arg("/no/such/dir")
             .assert()
             .failure()
-            .stderr("ERROR: No such file or directory (os error 2)\n");
+            .stderr("ERROR: cannot get token map for /no/such/dir\n");
     }
 }

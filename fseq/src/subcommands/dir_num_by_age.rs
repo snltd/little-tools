@@ -23,7 +23,9 @@ fn movers_for_type(files: HashMap<Utf8PathBuf, FileTokens>) -> RenameActionsResu
 // Assumes a properly consolidated directory. Files outside the naming convention
 // will be left alone.
 fn actions(dir: &Utf8Path, tag: &str) -> RenameActionsResult {
-    let file_map = dir.file_token_map(tag)?;
+    let file_map = dir
+        .file_token_map(tag)
+        .context(format!("cannot get token map for {dir}"))?;
     let mut untagged = movers_for_type(file_map.untagged)?;
     let tagged = movers_for_type(file_map.tagged)?;
 
@@ -62,8 +64,12 @@ fn find_next_link(inputs: &RenameActions, to_find: &Utf8PathBuf) -> RenameAction
 }
 
 fn tmp_name(original_name: &Utf8Path) -> anyhow::Result<Utf8PathBuf> {
-    let dir = original_name.parent().context("cannot make temp name")?;
-    let basename = original_name.file_name().context("file name missing")?;
+    let dir = original_name
+        .parent()
+        .context(format!("cannot make temp name for {original_name}"))?;
+    let basename = original_name
+        .file_name()
+        .context(format!("cannot get file name for {original_name}"))?;
     Ok(dir.join(format!("_{}", basename)))
 }
 
