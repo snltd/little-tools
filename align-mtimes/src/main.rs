@@ -17,7 +17,9 @@ struct Opts {
 }
 
 #[derive(Parser)]
-#[clap(version, about = "Recursively aligns file timestamps between two directories", long_about = None)]
+#[clap(version,
+    about = "Recursively aligns file timestamps between two directories",
+    long_about = None)]
 struct Cli {
     /// Print what would happen, without doing it
     #[clap(short, long)]
