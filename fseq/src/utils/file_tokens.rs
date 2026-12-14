@@ -6,10 +6,19 @@ use std::fs;
 
 impl FileTokens {
     pub fn new(file: &Utf8Path, tag: &str) -> anyhow::Result<FileTokens> {
-        let file = file.canonicalize_utf8()?;
+        let file = file
+            .canonicalize_utf8()
+            .context(format!("cannon canonicalize {file}"))?;
 
-        let basename = file.file_name().context("cannot get basename")?.to_string();
-        let dirname = file.parent().context("cannot get dirname")?.to_path_buf();
+        let basename = file
+            .file_name()
+            .context(format!("cannot get basename of {file}"))?
+            .to_string();
+
+        let dirname = file
+            .parent()
+            .context(format!("cannot get dirname of {file}"))?
+            .to_path_buf();
 
         let tokens: Vec<&str> = basename.split('.').collect();
         let token_count = tokens.len();
@@ -21,7 +30,10 @@ impl FileTokens {
         let number = tokens[token_count - 2].parse::<i32>().ok();
         let is_tagged = tag == tokens[token_count - 3];
 
-        let mtime = fs::metadata(&file)?.modified()?;
+        let mtime = fs::metadata(&file)
+            .context(format!("cannot get metadata of {file}"))?
+            .modified()
+            .context(format!("cannot get mtime of {file}"))?;
 
         let stem_token_count = if is_tagged {
             token_count - 3

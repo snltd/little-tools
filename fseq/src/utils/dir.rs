@@ -1,6 +1,6 @@
 use crate::utils::file::PathExt;
 use crate::utils::types::{FileTokens, RenameActions, RenameActionsResult};
-use anyhow::anyhow;
+use anyhow::{Context, anyhow};
 use camino::{Utf8Path, Utf8PathBuf};
 use regex::Regex;
 use std::collections::HashMap;
@@ -139,7 +139,7 @@ pub fn basename<P: AsRef<Utf8Path>>(path: P) -> anyhow::Result<String> {
 
 impl DirExt for Utf8Path {
     fn categorise_files(&self, tag: String) -> anyhow::Result<FilesInDir> {
-        let dir_basename = basename(self)?;
+        let dir_basename = basename(self).context(format!("cannot get basename of {self}"))?;
         let mut ret = FilesInDir::new(self.to_path_buf(), dir_basename.as_str(), &tag);
 
         let pattern = format!(
@@ -149,7 +149,10 @@ impl DirExt for Utf8Path {
         );
         let rx = Regex::new(&pattern).unwrap();
 
-        for file in self.read_dir_utf8()? {
+        for file in self
+            .read_dir_utf8()
+            .context(format!("cannot read {self}"))?
+        {
             let file = file?;
             let path = file.path();
 
@@ -157,7 +160,7 @@ impl DirExt for Utf8Path {
                 continue;
             }
 
-            let file_basename = basename(path)?;
+            let file_basename = basename(path).context(format!("cannot get basename of {path}"))?;
 
             if rx.is_match(&file_basename) {
                 if path.is_tagged(&tag) {
@@ -194,7 +197,10 @@ impl DirExt for Utf8Path {
             untagged: HashMap::new(),
         };
 
-        for file in self.read_dir_utf8()? {
+        for file in self
+            .read_dir_utf8()
+            .context(format!("cannot read {self}"))?
+        {
             let file = file?;
             let path = file.path();
 
